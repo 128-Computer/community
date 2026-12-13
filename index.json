@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "commit": "c87dd20c7f63ca43788ba2d667fa7f7f20188c7d",
+  "generated": "2026-12-13T01:47:37Z",
+  "songs": [
+    {
+      "slug": "first-light",
+      "title": "First light",
+      "by": "128.computer",
+      "genre": "House",
+      "bpm": 128,
+      "key": "A minor",
+      "bars": 8,
+      "description": "",
+      "remix": null,
+      "featured": true,
+      "collection": null,
+      "note": null,
+      "source": {
+        "owner": "128-Computer",
+        "repo": "community",
+        "commit": "c87dd20c7f63ca43788ba2d667fa7f7f20188c7d",
+        "path": "songs/first-light/song.js"
+      },
+      "notes": null,
+      "cover": null,
+      "samples": 0,
+      "added": "2026-12-13T00:16:28Z",
+      "updated": "2026-12-13T00:16:28Z"
+    }
+  ],
+  "collections": []
+}
