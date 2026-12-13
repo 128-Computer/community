@@ -1,0 +1,35 @@
+name: Close quiet suggestions
+
+# A suggestion (an issue labelled "suggestion") with no activity is marked
+# stale after 23 days and closed 7 days later, 30 in all. A maintainer keeps
+# one open by labelling it "keep" or "picked", or by replying.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          only-issue-labels: suggestion
+          exempt-issue-labels: keep,picked
+          days-before-issue-stale: 23
+          days-before-issue-close: 7
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: stale
+          stale-issue-message: >
+            No maintainer has picked this up yet. It will close in 7 days unless
+            someone replies. Thanks for the suggestion either way.
+          close-issue-message: >
+            Closing this suggestion after 30 days without a pick. You're welcome
+            to suggest it again later.
+          close-issue-reason: not_planned

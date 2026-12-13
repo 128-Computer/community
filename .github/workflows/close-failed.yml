@@ -1,0 +1,50 @@
+name: Close failed pull requests
+
+# When "Check songs" fails on a pull request from someone outside the team,
+# say why and close it. This only reads the run's metadata and the pull
+# request list through the API: it never checks out or runs anything from the
+# pull request.
+on:
+  workflow_run:
+    workflows: [Check songs]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  close:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Comment and close
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "unexpected head sha"; exit 1; }
+          found=$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" \
+            --jq ".[] | select(.head.sha == \"$SHA\") | \"\(.number) \(.author_association)\"" | head -n 1)
+          [ -n "$found" ] || { echo "No open pull request at $SHA (closed, or pushed again since)."; exit 0; }
+          number=${found%% *}
+          role=${found#* }
+          case "$role" in
+            OWNER|MEMBER|COLLABORATOR) echo "#$number is from the team; leaving it open."; exit 0 ;;
+          esac
+          body=$(cat <<EOF
+          Thanks for sending this. The **Check songs** run failed, so this pull request has been closed automatically.
+
+          The reason is in the run's log, line by line, with a ✗ before each problem: $RUN_URL
+
+          The most common ones: the pull request changes files outside \`songs/\`, \`song.js\` is missing its \`// @title\` or \`// @by\` line, or the song loads audio or code from somewhere it isn't allowed to. [CONTRIBUTING.md](https://github.com/$REPO/blob/main/CONTRIBUTING.md) explains each rule.
+
+          Fix it and open a new pull request. Or, if the song lives in your own repository, [suggest it](https://github.com/$REPO/issues/new?template=suggest.yml) instead: a maintainer listens to every suggestion.
+          EOF
+          )
+          gh pr comment "$number" -R "$REPO" --body "$body"
+          gh pr close "$number" -R "$REPO"

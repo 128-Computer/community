@@ -1,0 +1,68 @@
+name: Bump picks
+
+# Once a week, look for new commits on each pick's repository. For each pick
+# that moved, check it at the new commit and open (or update) one pull request
+# that bumps its commit, with the results in the body. Nothing is merged
+# automatically, and nothing fetched is run.
+on:
+  schedule:
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for new commits
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/bump.mjs . "$RUNNER_TEMP/bump"
+      - name: Open or update pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUT: ${{ runner.temp }}/bump
+        run: |
+          shopt -s nullglob
+          files=("$OUT"/*.json)
+          [ ${#files[@]} -gt 0 ] || { echo "Nothing to bump."; exit 0; }
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in "${files[@]}"; do
+            id=$(basename "$f" .json)
+            [[ "$id" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || continue
+            branch="bump/$id"
+            title=$(cat "$OUT/$id.txt")
+            sha=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).commit' "$f")
+            declined=$(gh pr list --head "$branch" --state closed --json title,mergedAt \
+              --jq "[.[] | select(.mergedAt == null and (.title | contains(\"${sha::7}\")))] | length")
+            if [ "$declined" != "0" ]; then echo "A maintainer closed the bump of $id to ${sha::7}; skipping."; continue; fi
+            if git fetch -q origin "refs/heads/$branch" 2>/dev/null && cmp -s "$f" <(git show "FETCH_HEAD:picks/$id.json"); then
+              echo "$branch already has this commit."
+            else
+              git switch -q -C "$branch" "$GITHUB_SHA"
+              cp "$f" "picks/$id.json"
+              git commit -qam "$title"
+              git push -qf origin "$branch"
+              git switch -q --detach "$GITHUB_SHA"
+            fi
+            pr=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+            if [ -n "$pr" ]; then
+              gh pr edit "$pr" --title "$title" --body-file "$OUT/$id.md"
+            else
+              gh pr create --base main --head "$branch" --title "$title" --body-file "$OUT/$id.md"
+            fi
+          done
