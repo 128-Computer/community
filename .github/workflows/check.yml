@@ -3,7 +3,9 @@ name: Check songs
 # Runs on every pull request, including ones from forks. It never runs song
 # code: the checker parses and reads files. The checker itself comes from the
 # base branch, so a pull request can't change the rules it is judged by.
-# Never switch this to pull_request_target.
+# Picks are fetched from their own repositories at the pinned commit and read
+# the same way. Never switch this to pull_request_target.
+# close-failed.yml closes outside pull requests that fail this job.
 on:
   pull_request:
 
@@ -42,6 +44,7 @@ jobs:
         id: check
         env:
           ROLE: ${{ github.event.pull_request.author_association }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           extra=""
           if [ "$ROLE" = "OWNER" ] || [ "$ROLE" = "MEMBER" ] || [ "$ROLE" = "COLLABORATOR" ]; then extra="--maintainer"; fi
