@@ -1,4 +1,6 @@
-<!-- One song per pull request. Everything goes in songs/<your-song>/. -->
+<!-- One song per pull request. Everything goes in songs/<your-song>/.
+     Nothing is listed until a maintainer merges it. If your song lives in a public
+     repository, a suggestion is simpler: https://github.com/128-Computer/community/issues/new?template=suggest.yml -->
 
 ## The song
 

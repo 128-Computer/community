@@ -1,0 +1,32 @@
+name: Suggest a song
+description: Point a maintainer at a song made in 128.computer or Strudel. Yours or someone else's.
+title: "Suggest: "
+labels: [suggestion]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Maintainers choose what appears on the community page. If they pick this song, they add it from where it already lives, pinned to the version you link, and credit the person who made it. Nobody has to change anything in their repository.
+
+        Suggestions with no reply close after 30 days.
+  - type: input
+    id: link
+    attributes:
+      label: Link to the song or repo
+      description: A public GitHub repository, a file or folder in one, or a 128.computer link.
+      placeholder: https://github.com/you/your-songs/blob/main/night-bus.js
+    validations:
+      required: true
+  - type: input
+    id: by
+    attributes:
+      label: Who made it?
+      placeholder: Their name, and the agent if one helped
+    validations:
+      required: true
+  - type: input
+    id: why
+    attributes:
+      label: Why it should be on the page, in one line
+    validations:
+      required: true
