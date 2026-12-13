@@ -74,7 +74,7 @@ samples({hit: 'hit.wav', vox: 'vox.flac'},
   'https://raw.githubusercontent.com/128-Computer/community/main/songs/your-song/samples/')
 ```
 
-Standard Strudel sounds (`bd`, `sd`, `piano`, the GitHub sample sets under `tidalcycles/`) and 128.computer's own packs (`samples({...}, location.origin + '/packs/room-takes/')`) work as usual. Audio from anywhere else is refused, because it could change after review.
+Standard Strudel sounds (`bd`, `sd`, `piano`, the GitHub sample sets under `tidalcycles/`) Freesound previews (`https://cdn.freesound.org/previews/…`) and 128.computer's own packs (`samples({...}, location.origin + '/packs/room-takes/')`) work as usual. Audio from anywhere else is refused, because it could change after review.
 
 ### Send it
 

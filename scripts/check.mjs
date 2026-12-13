@@ -27,6 +27,7 @@ const SHARED = [
   'github:tidalcycles/',
   'https://strudel.cc/',
   'https://128.computer/packs/',
+  'https://cdn.freesound.org/previews/',
 ]
 
 // Places a song may load from: its own folder, and the standard sample sets.

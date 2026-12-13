@@ -87,7 +87,8 @@ test('a pick may load audio only from its own repository at the pinned commit', 
   assert.deepEqual(check('https://raw.githubusercontent.com/tidalcycles/Dirt-Samples/master/'), [])
   assert.equal(check('https://raw.githubusercontent.com/alice/tunes/main/samples/').length, 1)
   assert.equal(check(`https://raw.githubusercontent.com/alice/other/${SHA}/`).length, 1)
-  assert.equal(check('https://cdn.freesound.org/previews/1/1.mp3').length, 1)
+  assert.deepEqual(check('https://cdn.freesound.org/previews/1/1.mp3'), [])
+  assert.equal(check('https://freesound.org/apiv2/sounds/1/').length, 1)
 })
 
 test('a collection lists top-level .js files and <name>/song.js folders, and leaves out failures', () => {
@@ -258,10 +259,10 @@ test('real repo: a bad token falls back to an unauthenticated fetch', {skip: !!p
   assert.deepEqual(p.errors, [])
 })
 
-test('real repo: songs loading audio from elsewhere are refused', {skip: !!process.env.NO_NETWORK}, () => {
+test('real repo: Freesound previews are allowed', {skip: !!process.env.NO_NETWORK}, () => {
   const p = checkPick('eefano', {...EEFANO, path: 'anothersatellite.js'})
-  assert.match(p.songs[0].errors.join(), /loads from https:\/\/cdn\.freesound\.org/)
-  assert.equal(pickOk(p), false)
+  assert.deepEqual(p.songs[0].errors, [])
+  assert.ok(pickOk(p))
 })
 
 test.after(() => rmSync(hub, {recursive: true, force: true}))
