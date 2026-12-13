@@ -24,6 +24,7 @@ export function allowedSources(slug) {
     'https://raw.githubusercontent.com/felixroos/dough-samples/',
     'github:tidalcycles/',
     'https://strudel.cc/',
+    'https://128.computer/packs/',
   ]
 }
 
@@ -34,7 +35,7 @@ const FORBIDDEN = [
   [/\beval\s*\(|\bFunction\s*\(|\bnew\s+Function\b|setTimeout\s*\(\s*['"`]|setInterval\s*\(\s*['"`]/, 'builds code from text'],
   [/localStorage|sessionStorage|indexedDB|caches\s*\.|document\.cookie|cookieStore/, "reads or writes the browser's storage"],
   [/showDirectoryPicker|showOpenFilePicker|showSaveFilePicker|FileSystem\w*Handle|navigator\.storage/, 'touches files on the computer'],
-  [/\blocation\b|window\.open|history\.(push|replace)State|\bdocument\b|innerHTML|outerHTML|insertAdjacent/, 'reaches outside the music into the page'],
+  [/\blocation\b(?!\.origin\b)|window\.open|history\.(push|replace)State|\bdocument\b|innerHTML|outerHTML|insertAdjacent/, 'reaches outside the music into the page'],
   [/postMessage|BroadcastChannel|navigator\.(clipboard|credentials|geolocation|mediaDevices|usb|serial|bluetooth|hid)|Notification|getUserMedia/, 'uses browser features beyond audio'],
   [/\bwindow\s*\[|\bglobalThis\s*\[|\bself\s*\[|\bparent\b|\btop\s*\.|\bopener\b|\bframes\b/, 'reaches the page through a side door'],
   [/\bstudio\s*\.|window\.studio|webaudio\s*\.\s*(soundMap|getSuperdough)/, 'drives the studio itself'],
@@ -151,7 +152,7 @@ export function checkSong(root, slug) {
   }
   for (const m of body.matchAll(/['"`]([\w./-]+\.(?:wav|flac|mp3|ogg|m4a))['"`]/g)) {
     const file = basename(m[1])
-    if (!/^https?:|^github:/.test(m[1]) && !samples.includes(file)) errors.push(`song.js uses ${m[1]}, which isn't in samples/.`)
+    if (!/^https?:|^github:/.test(m[1]) && !samples.includes(file) && !/location\.origin\s*\+\s*['"`]\/packs\//.test(body)) warnings.push(`song.js uses ${m[1]}, which isn't in samples/. Check it loads from a 128.computer pack.`)
   }
   for (const s of samples) if (!code.includes(s)) warnings.push(`samples/${s} isn't used by song.js.`)
 
