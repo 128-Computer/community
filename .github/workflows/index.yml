@@ -68,5 +68,5 @@ jobs:
           STUDIO_DISPATCH_TOKEN: ${{ secrets.STUDIO_DISPATCH_TOKEN }}
         run: |
           [ -n "$STUDIO_DISPATCH_TOKEN" ] || exit 0
-          GH_TOKEN="$STUDIO_DISPATCH_TOKEN" gh api repos/Jameswlepage/128-computer/dispatches \
+          GH_TOKEN="$STUDIO_DISPATCH_TOKEN" gh api repos/128-Computer/128-computer/dispatches \
             -f event_type=community-index -f "client_payload[commit]=$GITHUB_SHA" --silent
