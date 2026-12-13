@@ -1,0 +1,48 @@
+name: Check songs
+
+# Runs on every pull request, including ones from forks. It never runs song
+# code: the checker parses and reads files. The checker itself comes from the
+# base branch, so a pull request can't change the rules it is judged by.
+# Never switch this to pull_request_target.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checker from the base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - name: Files from the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+      - name: List changed files
+        working-directory: pr
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git diff --name-only --no-renames "$BASE"...HEAD > "$RUNNER_TEMP/changed.txt"
+      - name: Check
+        id: check
+        env:
+          ROLE: ${{ github.event.pull_request.author_association }}
+        run: |
+          extra=""
+          if [ "$ROLE" = "OWNER" ] || [ "$ROLE" = "MEMBER" ]; then extra="--maintainer"; fi
+          node base/scripts/check.mjs pr --changed "$RUNNER_TEMP/changed.txt" $extra

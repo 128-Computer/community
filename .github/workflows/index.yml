@@ -1,0 +1,38 @@
+name: Publish index
+
+# After a merge, list every song in index.json on the "index" branch.
+# 128.computer/community reads it from there.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check everything on main
+        run: node scripts/check.mjs . --all
+      - name: Build index.json
+        run: node scripts/index.mjs . > "$RUNNER_TEMP/index.json"
+      - name: Push to the index branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan index
+          git rm -rfq --ignore-unmatch . >/dev/null
+          cp "$RUNNER_TEMP/index.json" index.json
+          git add index.json
+          git commit -qm "Index for ${GITHUB_SHA::7}"
+          git push -f origin index

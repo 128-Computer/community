@@ -1,0 +1,29 @@
+name: Report a song
+description: A song is broken, does something it shouldn't, or uses work that isn't theirs.
+labels: [report]
+body:
+  - type: input
+    id: song
+    attributes:
+      label: Which song?
+      description: Its folder name, like first-light, or its link.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What's wrong?
+      options:
+        - It doesn't play, or plays badly
+        - It does something other than make sound
+        - It uses my work without permission
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What you saw, and where. If it's your work, say where the original is.
+    validations:
+      required: true
